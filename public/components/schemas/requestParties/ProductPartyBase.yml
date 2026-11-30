@@ -51,6 +51,7 @@ properties:
       - **swish**: product-holder, connected-account
       - **lineOfBusiness**: product-holder, connected-account
       - **invoice**: debtor, issuer, connected-account, product-holder (deprecated for this type)
+      - **financeAgreement**: debtor, guarantor, supplier, connected-account
   groups:
       description: List of groups the entity should be associated to
       type: array

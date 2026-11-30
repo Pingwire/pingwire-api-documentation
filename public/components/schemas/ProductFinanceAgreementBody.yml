@@ -1,0 +1,25 @@
+description: |
+  Finance agreement (credit, leasing) product creation payload.
+
+  **`productType: financeAgreement` is required.** `POST /products` updates the existing product
+  when `customId` or `productNumber` matches one. If `productType` is left out, or another type is
+  sent, a write that matches an existing finance agreement is rejected with `400` and the agreement
+  is left unchanged. A product of another type can't be turned into a finance agreement either.
+
+  `financeType`, `financedAmount` and `currency` must be sent on every write here, also when it
+  updates an existing agreement. The fields sent are merged into the stored agreement, except
+  `term`, `installments` and `asset`, which are each replaced as a whole. To update only some
+  fields, use `PUT /products/{id}`.
+
+  **Allowed party roles:**
+  - `debtor` - The borrower, lessee or a co-borrower
+  - `guarantor` - An entity that guarantees the agreement
+  - `supplier` - The supplier of the financed asset
+  - `connected-account` - An account used for disbursement or repayment
+
+  Any other role is rejected. The agreement gets no default party, so send its parties yourself.
+allOf:
+  - $ref: '#/components/schemas/ProductBodyBase'
+  - $ref: '#/components/schemas/ProductFinanceAgreementProductInformation'
+  - required:
+    - productType

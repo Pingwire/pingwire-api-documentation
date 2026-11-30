@@ -2,14 +2,16 @@ type: object
 description: |-
   Product reference in a request payload.
 
-  Supports specifying the product's parties array, allowing you to define the roles of entities (debtor, issuer, product-holder, connected-account) associated with the product at the time of creation.
+  Supports specifying the product's parties array, allowing you to define the roles of entities (debtor, issuer, guarantor, supplier, product-holder, connected-account) associated with the product at the time of creation.
 oneOf:
   - $ref: '#/components/schemas/ProductPartyInvoice'
   - $ref: '#/components/schemas/ProductPartySwish'
   - $ref: '#/components/schemas/ProductPartyLineOfBusiness'
+  - $ref: '#/components/schemas/ProductPartyFinanceAgreement'
 discriminator:
   propertyName: productType
   mapping:
     invoice: '#/components/schemas/ProductPartyInvoice'
     swish: '#/components/schemas/ProductPartySwish'
     lineOfBusiness: '#/components/schemas/ProductPartyLineOfBusiness'
+    financeAgreement: '#/components/schemas/ProductPartyFinanceAgreement'

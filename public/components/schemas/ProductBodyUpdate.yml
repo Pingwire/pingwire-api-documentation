@@ -3,9 +3,11 @@ oneOf:
   - $ref: '#/components/schemas/ProductInvoiceBodyUpdate'
   - $ref: '#/components/schemas/ProductSwishBodyUpdate'
   - $ref: '#/components/schemas/ProductLineOfBusinessBodyUpdate'
+  - $ref: '#/components/schemas/ProductFinanceAgreementBodyUpdate'
 discriminator:
   propertyName: productType
   mapping:
     invoice: '#/components/schemas/ProductInvoiceBodyUpdate'
     swish: '#/components/schemas/ProductSwishBodyUpdate'
     lineOfBusiness: '#/components/schemas/ProductLineOfBusinessBodyUpdate'
+    financeAgreement: '#/components/schemas/ProductFinanceAgreementBodyUpdate'

@@ -1,0 +1,180 @@
+type: object
+description: |
+  Information about the finance agreement. Every amount uses the agreement's `currency`.
+
+  `term`, `installments` and `asset` are each **replaced as a whole** when they are sent on an
+  update: the fields of the group that are left out are removed. To change one field of a group,
+  send the whole group.
+properties:
+  financeType:
+    type: string
+    description: |
+      The kind of financing agreement:
+      - `loan` - Lump sum paid out to the borrower
+      - `installmentCredit` - Purchase financed at the point of sale. Paid to the seller and repaid in installments
+      - `mortgage` - Loan secured on real estate, residential or commercial
+      - `leasing` - Asset provided for use against regular payments
+      - `promissoryNote` - Written promise to repay a set amount
+      - `other` - Any other financing agreement
+    enum:
+    - loan
+    - installmentCredit
+    - mortgage
+    - leasing
+    - promissoryNote
+    - other
+    examples:
+    - leasing
+  financedAmount:
+    type: number
+    exclusiveMinimum: 0
+    description: Amount financed under the agreement
+    examples:
+    - 400000
+  currency:
+    type: string
+    description: Currency of the agreement in ISO 4217 format. Every amount field uses this currency
+    examples:
+    - SEK
+  agreementDate:
+    type: string
+    format: date
+    description: Date the agreement was signed
+    examples:
+    - "2026-01-01"
+  agreementStatus:
+    type: string
+    description: |
+      Where the agreement is in its lifecycle:
+      - `approved` - Granted but not yet paid out or started
+      - `active` - Agreement is running
+      - `closed` - Ended as planned or repaid in full
+      - `terminated` - Ended before maturity for a reason other than default
+      - `defaulted` - The debtor has failed to pay as agreed
+      - `writtenOff` - Written off as a loss
+    enum:
+    - approved
+    - active
+    - closed
+    - terminated
+    - defaulted
+    - writtenOff
+    examples:
+    - active
+  outstandingBalance:
+    type: number
+    minimum: 0
+    description: Amount currently owed, as last reported by you. It may be higher than `financedAmount`, as interest and fees can push it higher
+    examples:
+    - 360000
+  creditLimit:
+    type: number
+    exclusiveMinimum: 0
+    description: Maximum amount the debtor may borrow under the agreement
+    examples:
+    - 500000
+  purpose:
+    type: string
+    description: What the financing is for
+    examples:
+    - Company car
+  businessArea:
+    type: string
+    description: Business area within your organisation that originated the agreement
+    examples:
+    - Vehicle leasing
+  term:
+    type: object
+    minProperties: 1
+    description: |
+      Dates of the agreement. Replaced as a whole when sent on an update.
+
+      `maturityDate` must be after `startDate`. The rule is checked only against the `startDate`
+      sent in the same `term`, never against the stored one.
+    properties:
+      startDate:
+        type: string
+        format: date
+        description: Date the financing started, the disbursement for credit or the start of the lease for leasing
+        examples:
+        - "2026-01-15"
+      maturityDate:
+        type: string
+        format: date
+        description: Date the agreement is scheduled to end or be fully repaid. Often not set for mortgages
+        examples:
+        - "2029-01-15"
+  installments:
+    type: object
+    minProperties: 1
+    description: |
+      Payment plan of the agreement. Replaced as a whole when sent on an update.
+
+      `remaining` must not be greater than `count`. The rule is checked only against the `count`
+      sent in the same `installments`, never against the stored one.
+    properties:
+      frequency:
+        type: string
+        description: |
+          How often installments are due:
+          - `weekly` - Every week
+          - `monthly` - Every month
+          - `quarterly` - Every three months
+          - `semiAnnual` - Every six months
+          - `annual` - Every year
+          - `single` - One payment at maturity
+        enum:
+        - weekly
+        - monthly
+        - quarterly
+        - semiAnnual
+        - annual
+        - single
+        examples:
+        - monthly
+      amount:
+        type: number
+        exclusiveMinimum: 0
+        description: Standard amount due each payment period
+        examples:
+        - 11000
+      count:
+        type: integer
+        minimum: 1
+        description: Total number of installments in the payment plan
+        examples:
+        - 36
+      remaining:
+        type: integer
+        minimum: 0
+        description: Installments left to pay, as last reported by you
+        examples:
+        - 30
+      firstDate:
+        type: string
+        format: date
+        description: Date the first installment is due
+        examples:
+        - "2026-02-15"
+  asset:
+    type: object
+    minProperties: 1
+    description: The financed or leased asset. Replaced as a whole when sent on an update.
+    properties:
+      description:
+        type: string
+        description: The financed or leased asset, for example a car or a property
+        examples:
+        - Volvo XC60
+      value:
+        type: number
+        exclusiveMinimum: 0
+        description: Value of the asset when the agreement started
+        examples:
+        - 450000
+      residualValue:
+        type: number
+        minimum: 0
+        description: Value the asset is expected to have when the agreement ends. Mainly used for leasing
+        examples:
+        - 50000
