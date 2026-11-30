@@ -1,0 +1,19 @@
+description: |
+  Finance agreement (credit, leasing) product update payload.
+
+  **Partial update.** Only the fields sent are changed: sending only `agreementStatus` leaves every
+  other field as it is. `term`, `installments` and `asset` are the exception: each is replaced as a
+  whole, so the fields of a group that are left out are removed.
+
+  `productType` may be left out, and the stored type is kept. The type of a finance agreement can't
+  be changed, and a product of another type can't be turned into a finance agreement: sending
+  another `productType` is rejected with `400` (`"productType" can't be changed`).
+
+  **Allowed party roles:**
+  - `debtor` - The borrower, lessee or a co-borrower
+  - `guarantor` - An entity that guarantees the agreement
+  - `supplier` - The supplier of the financed asset
+  - `connected-account` - An account used for disbursement or repayment
+allOf:
+  - $ref: '#/components/schemas/ProductBodyUpdateBase'
+  - $ref: '#/components/schemas/ProductFinanceAgreementProductInformationUpdate'

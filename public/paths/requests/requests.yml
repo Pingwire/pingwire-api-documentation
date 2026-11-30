@@ -104,6 +104,56 @@ post:
       application/json:
         schema:
           $ref: "#/components/schemas/RequestBody"
+        examples:
+          transactionWithFinanceAgreement:
+            summary: Transaction on an existing finance agreement
+            description: |
+              Links the transaction to an existing finance agreement by its `id`. The agreement is
+              not changed.
+            value:
+              requestType: transaction
+              process: 62b9437318fe4517089b2830
+              extraInformation:
+                amount: 11000
+                currency: SEK
+                date: "2026-03-15T10:00:00.000Z"
+                transactionChannel: account-transfer
+                initiator:
+                  type: Business
+                  id: 62b9437318fe4517089b2833
+                  productEntity:
+                    type: Product
+                    id: 62b9437318fe4517089b2836
+          transactionWithInlineFinanceAgreement:
+            summary: Transaction that creates or updates a finance agreement inline
+            description: |
+              Creates the agreement, or updates the one with the same `productNumber`.
+              `productType: financeAgreement` and the mandatory `productInformation` fields are
+              required.
+            value:
+              requestType: transaction
+              process: 62b9437318fe4517089b2830
+              extraInformation:
+                amount: 11000
+                currency: SEK
+                date: "2026-03-15T10:00:00.000Z"
+                transactionChannel: account-transfer
+                initiator:
+                  type: Business
+                  id: 62b9437318fe4517089b2833
+                  productEntity:
+                    type: Product
+                    productNumber: FA-1234
+                    productType: financeAgreement
+                    productInformation:
+                      financeType: leasing
+                      financedAmount: 400000
+                      currency: SEK
+                      outstandingBalance: 349000
+                    parties:
+                    - type: Business
+                      id: 62b9437318fe4517089b2833
+                      role: debtor
   responses:
     201:
       description: Successful operation

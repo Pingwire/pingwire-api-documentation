@@ -6,8 +6,11 @@ description: |
   - **swish**: product-holder, connected-account
   - **lineOfBusiness**: product-holder, connected-account
   - **invoice**: debtor, issuer, connected-account, product-holder (deprecated for this type, use debtor instead)
+  - **financeAgreement**: debtor (borrower, lessee, co-borrowers), guarantor, supplier (of the financed asset), connected-account
 enum:
   - product-holder
   - connected-account
   - issuer
   - debtor
+  - guarantor
+  - supplier

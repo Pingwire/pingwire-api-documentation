@@ -398,6 +398,8 @@ components:
       $ref: "./components/schemas/requestParties/ProductPartySwish.yml"
     ProductPartyLineOfBusiness:
       $ref: "./components/schemas/requestParties/ProductPartyLineOfBusiness.yml"
+    ProductPartyFinanceAgreement:
+      $ref: "./components/schemas/requestParties/ProductPartyFinanceAgreement.yml"
     ProductPartyBase:
       $ref: "./components/schemas/requestParties/ProductPartyBase.yml"
     ProductInvoice:
@@ -424,6 +426,18 @@ components:
       $ref: "./components/schemas/ProductLineOfBusinessBodyUpdate.yml"
     ProductLineOfBusinessProductInformation:
       $ref: "./components/schemas/ProductLineOfBusinessProductInformation.yml"
+    ProductFinanceAgreement:
+      $ref: "./components/schemas/ProductFinanceAgreement.yml"
+    ProductFinanceAgreementBody:
+      $ref: "./components/schemas/ProductFinanceAgreementBody.yml"
+    ProductFinanceAgreementBodyUpdate:
+      $ref: "./components/schemas/ProductFinanceAgreementBodyUpdate.yml"
+    ProductFinanceAgreementFields:
+      $ref: "./components/schemas/ProductFinanceAgreementFields.yml"
+    ProductFinanceAgreementProductInformation:
+      $ref: "./components/schemas/ProductFinanceAgreementProductInformation.yml"
+    ProductFinanceAgreementProductInformationUpdate:
+      $ref: "./components/schemas/ProductFinanceAgreementProductInformationUpdate.yml"
     CompanyInformationRequest:
       $ref: "./components/schemas/businesses/CompanyInformationRequest.yml"
     CompanyInformationResponse:

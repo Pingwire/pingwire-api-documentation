@@ -1,0 +1,16 @@
+type: object
+properties:
+  productInformation:
+    description: |
+      Information about the finance agreement. `financeType`, `financedAmount` and `currency` are
+      required on every write that sends `productInformation` here, even when the agreement already
+      exists. The fields sent are merged into the stored agreement, except `term`, `installments`
+      and `asset`, which are each replaced as a whole.
+    allOf:
+    - $ref: '#/components/schemas/ProductFinanceAgreementFields'
+    - required:
+      - financeType
+      - financedAmount
+      - currency
+required:
+  - productInformation

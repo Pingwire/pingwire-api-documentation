@@ -1,0 +1,12 @@
+description: |
+  Finance agreement (credit, leasing) product. Covers loans, installment credit, mortgages, leasing
+  and promissory notes, told apart by `productInformation.financeType`.
+
+  **Allowed party roles:**
+  - `debtor` - The borrower, lessee or a co-borrower
+  - `guarantor` - An entity that guarantees the agreement
+  - `supplier` - The supplier of the financed asset
+  - `connected-account` - An account used for disbursement or repayment
+allOf:
+  - $ref: '#/components/schemas/ProductBase'
+  - $ref: '#/components/schemas/ProductFinanceAgreementProductInformation'
