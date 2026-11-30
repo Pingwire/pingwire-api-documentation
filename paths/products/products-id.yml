@@ -48,12 +48,25 @@ put:
     schema:
       type: string
       format: ObjectId
-  description: Update a product.
+  description: |
+    Update a product. Only the fields sent are changed.
+
+    **Finance agreements:** `productType` may be left out, and the stored type is kept. `term`,
+    `installments` and `asset` in `productInformation` are each replaced as a whole: the fields of a
+    group that are left out are removed.
   requestBody:
     content:
       application/json:
         schema:
           $ref: "#/components/schemas/ProductBodyUpdate"
+        examples:
+          financeAgreementStatus:
+            summary: Update only the status of a finance agreement
+            description: Every other field of the agreement is left as it is.
+            value:
+              productType: financeAgreement
+              productInformation:
+                agreementStatus: closed
   responses:
     200:
       description: Successful operation

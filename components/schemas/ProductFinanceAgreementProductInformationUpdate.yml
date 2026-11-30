@@ -1,0 +1,9 @@
+type: object
+properties:
+  productInformation:
+    description: |
+      Partial update of the finance agreement. Only the fields sent are changed: sending only
+      `agreementStatus` leaves every other field as it is. `term`, `installments` and `asset` are the
+      exception: each is replaced as a whole, so the fields of a group that are left out are removed.
+    allOf:
+    - $ref: '#/components/schemas/ProductFinanceAgreementFields'

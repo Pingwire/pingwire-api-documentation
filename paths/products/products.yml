@@ -66,12 +66,69 @@ post:
   - Products
   summary: Create product
   operationId: createProduct
-  description: Create a new product.
+  description: |
+    Create a new product. When `customId` or `productNumber` matches an existing product, that
+    product is updated instead.
+
+    **Finance agreements:** send `productType: financeAgreement` on every write to a finance
+    agreement here. Without it, a write that matches an existing finance agreement is rejected
+    with `400` and the agreement is left unchanged.
   requestBody:
     content:
       application/json:
         schema:
           $ref: "#/components/schemas/ProductBody"
+        examples:
+          financeAgreementLoan:
+            summary: Create a minimal loan
+            value:
+              productNumber: FA-1001
+              productType: financeAgreement
+              productInformation:
+                financeType: loan
+                financedAmount: 250000
+                currency: SEK
+              parties:
+              - type: Individual
+                id: 62b9437318fe4517089b2833
+                role: debtor
+          financeAgreementLeasing:
+            summary: Create a leasing agreement with a payment plan and asset
+            value:
+              productNumber: FA-1234
+              productDescription: Company car leasing
+              productType: financeAgreement
+              productInformation:
+                financeType: leasing
+                financedAmount: 400000
+                currency: SEK
+                agreementDate: "2026-01-01"
+                agreementStatus: active
+                outstandingBalance: 360000
+                purpose: Company car
+                term:
+                  startDate: "2026-01-15"
+                  maturityDate: "2029-01-15"
+                installments:
+                  frequency: monthly
+                  amount: 11000
+                  count: 36
+                  remaining: 30
+                  firstDate: "2026-02-15"
+                asset:
+                  description: Volvo XC60
+                  value: 450000
+                  residualValue: 50000
+              parties:
+              - type: Business
+                id: 62b9437318fe4517089b2833
+                role: debtor
+              - type: Individual
+                id: 62b9437318fe4517089b2834
+                role: guarantor
+              - type: Business
+                id: 62b9437318fe4517089b2835
+                role: supplier
 
   responses:
     200:

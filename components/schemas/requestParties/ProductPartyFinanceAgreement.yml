@@ -1,0 +1,36 @@
+description: |-
+  Finance agreement (credit, leasing) product reference in a request payload.
+
+  **`productType: financeAgreement` is required when the agreement is created, or matched by
+  `customId` or `productNumber`.** If it is left out, or another type is sent, a reference that
+  matches an existing finance agreement is rejected with `400` and the agreement is left unchanged.
+  A product of another type can't be turned into a finance agreement either.
+
+  To link the transaction to an existing agreement without changing it, send only its `id`. When
+  `productType` is sent, `productInformation` is required, with `financeType`, `financedAmount`
+  and `currency`, even for an existing agreement. The fields sent are merged into the stored
+  agreement, except `term`, `installments` and `asset`, which are each replaced as a whole.
+
+  Parties can be specified with roles:
+  - `debtor` - The borrower, lessee or a co-borrower
+  - `guarantor` - An entity that guarantees the agreement
+  - `supplier` - The supplier of the financed asset
+  - `connected-account` - An account used for disbursement or repayment
+
+  Any other role is rejected. An agreement created here gets no default party: the entity of the
+  transaction is not added as `debtor`, so send the parties yourself.
+allOf:
+  - $ref: '#/components/schemas/ProductPartyBase'
+  - type: object
+    properties:
+      productInformation:
+        description: |
+          Information about the finance agreement. Required when `productType` is sent, with
+          `financeType`, `financedAmount` and `currency`, even for an existing agreement. Leave it
+          out, together with `productType`, to link an existing agreement by `id` without changing it.
+        allOf:
+        - $ref: '#/components/schemas/ProductFinanceAgreementFields'
+        - required:
+          - financeType
+          - financedAmount
+          - currency

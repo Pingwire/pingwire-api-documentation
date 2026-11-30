@@ -1,6 +1,14 @@
 type: string
-description: Type of product
+description: |
+  Type of product:
+  - `invoice` - Invoice
+  - `swish` - Swish
+  - `lineOfBusiness` - Line of business. Used by default when `productType` is left out on a create
+  - `financeAgreement` - Finance agreement (credit, leasing): loans, installment credit, mortgages,
+    leasing and promissory notes. Must be sent when creating a finance agreement and when writing to
+    one matched by `customId` or `productNumber`
 enum:
   - invoice
   - swish
   - lineOfBusiness
+  - financeAgreement

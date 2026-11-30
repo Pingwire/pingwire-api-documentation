@@ -2461,6 +2461,56 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestBody'
+            examples:
+              transactionWithFinanceAgreement:
+                summary: Transaction on an existing finance agreement
+                description: |
+                  Links the transaction to an existing finance agreement by its `id`. The agreement is
+                  not changed.
+                value:
+                  requestType: transaction
+                  process: 62b9437318fe4517089b2830
+                  extraInformation:
+                    amount: 11000
+                    currency: SEK
+                    date: '2026-03-15T10:00:00.000Z'
+                    transactionChannel: account-transfer
+                    initiator:
+                      type: Business
+                      id: 62b9437318fe4517089b2833
+                      productEntity:
+                        type: Product
+                        id: 62b9437318fe4517089b2836
+              transactionWithInlineFinanceAgreement:
+                summary: Transaction that creates or updates a finance agreement inline
+                description: |
+                  Creates the agreement, or updates the one with the same `productNumber`.
+                  `productType: financeAgreement` and the mandatory `productInformation` fields are
+                  required.
+                value:
+                  requestType: transaction
+                  process: 62b9437318fe4517089b2830
+                  extraInformation:
+                    amount: 11000
+                    currency: SEK
+                    date: '2026-03-15T10:00:00.000Z'
+                    transactionChannel: account-transfer
+                    initiator:
+                      type: Business
+                      id: 62b9437318fe4517089b2833
+                      productEntity:
+                        type: Product
+                        productNumber: FA-1234
+                        productType: financeAgreement
+                        productInformation:
+                          financeType: leasing
+                          financedAmount: 400000
+                          currency: SEK
+                          outstandingBalance: 349000
+                        parties:
+                          - type: Business
+                            id: 62b9437318fe4517089b2833
+                            role: debtor
       responses:
         '201':
           description: Successful operation
@@ -3322,12 +3372,69 @@ paths:
         - Products
       summary: Create product
       operationId: createProduct
-      description: Create a new product.
+      description: |
+        Create a new product. When `customId` or `productNumber` matches an existing product, that
+        product is updated instead.
+
+        **Finance agreements:** send `productType: financeAgreement` on every write to a finance
+        agreement here. Without it, a write that matches an existing finance agreement is rejected
+        with `400` and the agreement is left unchanged.
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ProductBody'
+            examples:
+              financeAgreementLoan:
+                summary: Create a minimal loan
+                value:
+                  productNumber: FA-1001
+                  productType: financeAgreement
+                  productInformation:
+                    financeType: loan
+                    financedAmount: 250000
+                    currency: SEK
+                  parties:
+                    - type: Individual
+                      id: 62b9437318fe4517089b2833
+                      role: debtor
+              financeAgreementLeasing:
+                summary: Create a leasing agreement with a payment plan and asset
+                value:
+                  productNumber: FA-1234
+                  productDescription: Company car leasing
+                  productType: financeAgreement
+                  productInformation:
+                    financeType: leasing
+                    financedAmount: 400000
+                    currency: SEK
+                    agreementDate: '2026-01-01'
+                    agreementStatus: active
+                    outstandingBalance: 360000
+                    purpose: Company car
+                    term:
+                      startDate: '2026-01-15'
+                      maturityDate: '2029-01-15'
+                    installments:
+                      frequency: monthly
+                      amount: 11000
+                      count: 36
+                      remaining: 30
+                      firstDate: '2026-02-15'
+                    asset:
+                      description: Volvo XC60
+                      value: 450000
+                      residualValue: 50000
+                  parties:
+                    - type: Business
+                      id: 62b9437318fe4517089b2833
+                      role: debtor
+                    - type: Individual
+                      id: 62b9437318fe4517089b2834
+                      role: guarantor
+                    - type: Business
+                      id: 62b9437318fe4517089b2835
+                      role: supplier
       responses:
         '200':
           description: Successful operation
@@ -3400,12 +3507,25 @@ paths:
           schema:
             type: string
             format: ObjectId
-      description: Update a product.
+      description: |
+        Update a product. Only the fields sent are changed.
+
+        **Finance agreements:** `productType` may be left out, and the stored type is kept. `term`,
+        `installments` and `asset` in `productInformation` are each replaced as a whole: the fields of a
+        group that are left out are removed.
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ProductBodyUpdate'
+            examples:
+              financeAgreementStatus:
+                summary: Update only the status of a finance agreement
+                description: Every other field of the agreement is left as it is.
+                value:
+                  productType: financeAgreement
+                  productInformation:
+                    agreementStatus: closed
       responses:
         '200':
           description: Successful operation
@@ -8705,12 +8825,14 @@ components:
         - $ref: '#/components/schemas/ProductInvoice'
         - $ref: '#/components/schemas/ProductSwish'
         - $ref: '#/components/schemas/ProductLineOfBusiness'
+        - $ref: '#/components/schemas/ProductFinanceAgreement'
       discriminator:
         propertyName: productType
         mapping:
           invoice: '#/components/schemas/ProductInvoice'
           swish: '#/components/schemas/ProductSwish'
           lineOfBusiness: '#/components/schemas/ProductLineOfBusiness'
+          financeAgreement: '#/components/schemas/ProductFinanceAgreement'
     ProductBase:
       allOf:
         - type: object
@@ -8736,12 +8858,14 @@ components:
         - $ref: '#/components/schemas/ProductInvoiceBody'
         - $ref: '#/components/schemas/ProductSwishBody'
         - $ref: '#/components/schemas/ProductLineOfBusinessBody'
+        - $ref: '#/components/schemas/ProductFinanceAgreementBody'
       discriminator:
         propertyName: productType
         mapping:
           invoice: '#/components/schemas/ProductInvoiceBody'
           swish: '#/components/schemas/ProductSwishBody'
           lineOfBusiness: '#/components/schemas/ProductLineOfBusinessBody'
+          financeAgreement: '#/components/schemas/ProductFinanceAgreementBody'
     ProductBodyBase:
       type: object
       properties:
@@ -8799,12 +8923,14 @@ components:
         - $ref: '#/components/schemas/ProductInvoiceBodyUpdate'
         - $ref: '#/components/schemas/ProductSwishBodyUpdate'
         - $ref: '#/components/schemas/ProductLineOfBusinessBodyUpdate'
+        - $ref: '#/components/schemas/ProductFinanceAgreementBodyUpdate'
       discriminator:
         propertyName: productType
         mapping:
           invoice: '#/components/schemas/ProductInvoiceBodyUpdate'
           swish: '#/components/schemas/ProductSwishBodyUpdate'
           lineOfBusiness: '#/components/schemas/ProductLineOfBusinessBodyUpdate'
+          financeAgreement: '#/components/schemas/ProductFinanceAgreementBodyUpdate'
     ProductBodyUpdateBase:
       allOf:
         - $ref: '#/components/schemas/ProductBodyBase'
@@ -8864,6 +8990,43 @@ components:
       allOf:
         - $ref: '#/components/schemas/ProductPartyBase'
         - $ref: '#/components/schemas/ProductLineOfBusinessProductInformation'
+    ProductPartyFinanceAgreement:
+      description: |-
+        Finance agreement (credit, leasing) product reference in a request payload.
+
+        **`productType: financeAgreement` is required when the agreement is created, or matched by
+        `customId` or `productNumber`.** If it is left out, or another type is sent, a reference that
+        matches an existing finance agreement is rejected with `400` and the agreement is left unchanged.
+        A product of another type can't be turned into a finance agreement either.
+
+        To link the transaction to an existing agreement without changing it, send only its `id`. When
+        `productType` is sent, `productInformation` is required, with `financeType`, `financedAmount`
+        and `currency`, even for an existing agreement. The fields sent are merged into the stored
+        agreement, except `term`, `installments` and `asset`, which are each replaced as a whole.
+
+        Parties can be specified with roles:
+        - `debtor` - The borrower, lessee or a co-borrower
+        - `guarantor` - An entity that guarantees the agreement
+        - `supplier` - The supplier of the financed asset
+        - `connected-account` - An account used for disbursement or repayment
+
+        Any other role is rejected. An agreement created here gets no default party: the entity of the
+        transaction is not added as `debtor`, so send the parties yourself.
+      allOf:
+        - $ref: '#/components/schemas/ProductPartyBase'
+        - type: object
+          properties:
+            productInformation:
+              description: |
+                Information about the finance agreement. Required when `productType` is sent, with
+                `financeType`, `financedAmount` and `currency`, even for an existing agreement. Leave it
+                out, together with `productType`, to link an existing agreement by `id` without changing it.
+              allOf:
+                - $ref: '#/components/schemas/ProductFinanceAgreementFields'
+                - required:
+                    - financeType
+                    - financedAmount
+                    - currency
     ProductPartyBase:
       type: object
       required:
@@ -8918,6 +9081,7 @@ components:
             - **swish**: product-holder, connected-account
             - **lineOfBusiness**: product-holder, connected-account
             - **invoice**: debtor, issuer, connected-account, product-holder (deprecated for this type)
+            - **financeAgreement**: debtor, guarantor, supplier, connected-account
         groups:
           description: List of groups the entity should be associated to
           type: array
@@ -9176,6 +9340,273 @@ components:
               description: Phone number associated to the line of business
               examples:
                 - '0701234567'
+    ProductFinanceAgreement:
+      description: |
+        Finance agreement (credit, leasing) product. Covers loans, installment credit, mortgages, leasing
+        and promissory notes, told apart by `productInformation.financeType`.
+
+        **Allowed party roles:**
+        - `debtor` - The borrower, lessee or a co-borrower
+        - `guarantor` - An entity that guarantees the agreement
+        - `supplier` - The supplier of the financed asset
+        - `connected-account` - An account used for disbursement or repayment
+      allOf:
+        - $ref: '#/components/schemas/ProductBase'
+        - $ref: '#/components/schemas/ProductFinanceAgreementProductInformation'
+    ProductFinanceAgreementBody:
+      description: |
+        Finance agreement (credit, leasing) product creation payload.
+
+        **`productType: financeAgreement` is required.** `POST /products` updates the existing product
+        when `customId` or `productNumber` matches one. If `productType` is left out, or another type is
+        sent, a write that matches an existing finance agreement is rejected with `400` and the agreement
+        is left unchanged. A product of another type can't be turned into a finance agreement either.
+
+        `financeType`, `financedAmount` and `currency` must be sent on every write here, also when it
+        updates an existing agreement. The fields sent are merged into the stored agreement, except
+        `term`, `installments` and `asset`, which are each replaced as a whole. To update only some
+        fields, use `PUT /products/{id}`.
+
+        **Allowed party roles:**
+        - `debtor` - The borrower, lessee or a co-borrower
+        - `guarantor` - An entity that guarantees the agreement
+        - `supplier` - The supplier of the financed asset
+        - `connected-account` - An account used for disbursement or repayment
+
+        Any other role is rejected. The agreement gets no default party, so send its parties yourself.
+      allOf:
+        - $ref: '#/components/schemas/ProductBodyBase'
+        - $ref: '#/components/schemas/ProductFinanceAgreementProductInformation'
+        - required:
+            - productType
+    ProductFinanceAgreementBodyUpdate:
+      description: |
+        Finance agreement (credit, leasing) product update payload.
+
+        **Partial update.** Only the fields sent are changed: sending only `agreementStatus` leaves every
+        other field as it is. `term`, `installments` and `asset` are the exception: each is replaced as a
+        whole, so the fields of a group that are left out are removed.
+
+        `productType` may be left out, and the stored type is kept. The type of a finance agreement can't
+        be changed, and a product of another type can't be turned into a finance agreement: sending
+        another `productType` is rejected with `400` (`"productType" can't be changed`).
+
+        **Allowed party roles:**
+        - `debtor` - The borrower, lessee or a co-borrower
+        - `guarantor` - An entity that guarantees the agreement
+        - `supplier` - The supplier of the financed asset
+        - `connected-account` - An account used for disbursement or repayment
+      allOf:
+        - $ref: '#/components/schemas/ProductBodyUpdateBase'
+        - $ref: '#/components/schemas/ProductFinanceAgreementProductInformationUpdate'
+    ProductFinanceAgreementFields:
+      type: object
+      description: |
+        Information about the finance agreement. Every amount uses the agreement's `currency`.
+
+        `term`, `installments` and `asset` are each **replaced as a whole** when they are sent on an
+        update: the fields of the group that are left out are removed. To change one field of a group,
+        send the whole group.
+      properties:
+        financeType:
+          type: string
+          description: |
+            The kind of financing agreement:
+            - `loan` - Lump sum paid out to the borrower
+            - `installmentCredit` - Purchase financed at the point of sale. Paid to the seller and repaid in installments
+            - `mortgage` - Loan secured on real estate, residential or commercial
+            - `leasing` - Asset provided for use against regular payments
+            - `promissoryNote` - Written promise to repay a set amount
+            - `other` - Any other financing agreement
+          enum:
+            - loan
+            - installmentCredit
+            - mortgage
+            - leasing
+            - promissoryNote
+            - other
+          examples:
+            - leasing
+        financedAmount:
+          type: number
+          exclusiveMinimum: 0
+          description: Amount financed under the agreement
+          examples:
+            - 400000
+        currency:
+          type: string
+          description: Currency of the agreement in ISO 4217 format. Every amount field uses this currency
+          examples:
+            - SEK
+        agreementDate:
+          type: string
+          format: date
+          description: Date the agreement was signed
+          examples:
+            - '2026-01-01'
+        agreementStatus:
+          type: string
+          description: |
+            Where the agreement is in its lifecycle:
+            - `approved` - Granted but not yet paid out or started
+            - `active` - Agreement is running
+            - `closed` - Ended as planned or repaid in full
+            - `terminated` - Ended before maturity for a reason other than default
+            - `defaulted` - The debtor has failed to pay as agreed
+            - `writtenOff` - Written off as a loss
+          enum:
+            - approved
+            - active
+            - closed
+            - terminated
+            - defaulted
+            - writtenOff
+          examples:
+            - active
+        outstandingBalance:
+          type: number
+          minimum: 0
+          description: Amount currently owed, as last reported by you. It may be higher than `financedAmount`, as interest and fees can push it higher
+          examples:
+            - 360000
+        creditLimit:
+          type: number
+          exclusiveMinimum: 0
+          description: Maximum amount the debtor may borrow under the agreement
+          examples:
+            - 500000
+        purpose:
+          type: string
+          description: What the financing is for
+          examples:
+            - Company car
+        businessArea:
+          type: string
+          description: Business area within your organisation that originated the agreement
+          examples:
+            - Vehicle leasing
+        term:
+          type: object
+          minProperties: 1
+          description: |
+            Dates of the agreement. Replaced as a whole when sent on an update.
+
+            `maturityDate` must be after `startDate`. The rule is checked only against the `startDate`
+            sent in the same `term`, never against the stored one.
+          properties:
+            startDate:
+              type: string
+              format: date
+              description: Date the financing started, the disbursement for credit or the start of the lease for leasing
+              examples:
+                - '2026-01-15'
+            maturityDate:
+              type: string
+              format: date
+              description: Date the agreement is scheduled to end or be fully repaid. Often not set for mortgages
+              examples:
+                - '2029-01-15'
+        installments:
+          type: object
+          minProperties: 1
+          description: |
+            Payment plan of the agreement. Replaced as a whole when sent on an update.
+
+            `remaining` must not be greater than `count`. The rule is checked only against the `count`
+            sent in the same `installments`, never against the stored one.
+          properties:
+            frequency:
+              type: string
+              description: |
+                How often installments are due:
+                - `weekly` - Every week
+                - `monthly` - Every month
+                - `quarterly` - Every three months
+                - `semiAnnual` - Every six months
+                - `annual` - Every year
+                - `single` - One payment at maturity
+              enum:
+                - weekly
+                - monthly
+                - quarterly
+                - semiAnnual
+                - annual
+                - single
+              examples:
+                - monthly
+            amount:
+              type: number
+              exclusiveMinimum: 0
+              description: Standard amount due each payment period
+              examples:
+                - 11000
+            count:
+              type: integer
+              minimum: 1
+              description: Total number of installments in the payment plan
+              examples:
+                - 36
+            remaining:
+              type: integer
+              minimum: 0
+              description: Installments left to pay, as last reported by you
+              examples:
+                - 30
+            firstDate:
+              type: string
+              format: date
+              description: Date the first installment is due
+              examples:
+                - '2026-02-15'
+        asset:
+          type: object
+          minProperties: 1
+          description: The financed or leased asset. Replaced as a whole when sent on an update.
+          properties:
+            description:
+              type: string
+              description: The financed or leased asset, for example a car or a property
+              examples:
+                - Volvo XC60
+            value:
+              type: number
+              exclusiveMinimum: 0
+              description: Value of the asset when the agreement started
+              examples:
+                - 450000
+            residualValue:
+              type: number
+              minimum: 0
+              description: Value the asset is expected to have when the agreement ends. Mainly used for leasing
+              examples:
+                - 50000
+    ProductFinanceAgreementProductInformation:
+      type: object
+      properties:
+        productInformation:
+          description: |
+            Information about the finance agreement. `financeType`, `financedAmount` and `currency` are
+            required on every write that sends `productInformation` here, even when the agreement already
+            exists. The fields sent are merged into the stored agreement, except `term`, `installments`
+            and `asset`, which are each replaced as a whole.
+          allOf:
+            - $ref: '#/components/schemas/ProductFinanceAgreementFields'
+            - required:
+                - financeType
+                - financedAmount
+                - currency
+      required:
+        - productInformation
+    ProductFinanceAgreementProductInformationUpdate:
+      type: object
+      properties:
+        productInformation:
+          description: |
+            Partial update of the finance agreement. Only the fields sent are changed: sending only
+            `agreementStatus` leaves every other field as it is. `term`, `installments` and `asset` are the
+            exception: each is replaced as a whole, so the fields of a group that are left out are removed.
+          allOf:
+            - $ref: '#/components/schemas/ProductFinanceAgreementFields'
     CompanyInformationRequest:
       type: object
       properties:
@@ -11440,17 +11871,19 @@ components:
       description: |-
         Product reference in a request payload.
 
-        Supports specifying the product's parties array, allowing you to define the roles of entities (debtor, issuer, product-holder, connected-account) associated with the product at the time of creation.
+        Supports specifying the product's parties array, allowing you to define the roles of entities (debtor, issuer, guarantor, supplier, product-holder, connected-account) associated with the product at the time of creation.
       oneOf:
         - $ref: '#/components/schemas/ProductPartyInvoice'
         - $ref: '#/components/schemas/ProductPartySwish'
         - $ref: '#/components/schemas/ProductPartyLineOfBusiness'
+        - $ref: '#/components/schemas/ProductPartyFinanceAgreement'
       discriminator:
         propertyName: productType
         mapping:
           invoice: '#/components/schemas/ProductPartyInvoice'
           swish: '#/components/schemas/ProductPartySwish'
           lineOfBusiness: '#/components/schemas/ProductPartyLineOfBusiness'
+          financeAgreement: '#/components/schemas/ProductPartyFinanceAgreement'
     entityTypes:
       type: string
       description: Type of the entity
@@ -11467,11 +11900,19 @@ components:
         - Custom
     productTypes:
       type: string
-      description: Type of product
+      description: |
+        Type of product:
+        - `invoice` - Invoice
+        - `swish` - Swish
+        - `lineOfBusiness` - Line of business. Used by default when `productType` is left out on a create
+        - `financeAgreement` - Finance agreement (credit, leasing): loans, installment credit, mortgages,
+          leasing and promissory notes. Must be sent when creating a finance agreement and when writing to
+          one matched by `customId` or `productNumber`
       enum:
         - invoice
         - swish
         - lineOfBusiness
+        - financeAgreement
     productPartyRoles:
       type: string
       description: |
@@ -11481,11 +11922,14 @@ components:
         - **swish**: product-holder, connected-account
         - **lineOfBusiness**: product-holder, connected-account
         - **invoice**: debtor, issuer, connected-account, product-holder (deprecated for this type, use debtor instead)
+        - **financeAgreement**: debtor (borrower, lessee, co-borrowers), guarantor, supplier (of the financed asset), connected-account
       enum:
         - product-holder
         - connected-account
         - issuer
         - debtor
+        - guarantor
+        - supplier
     sourceOfFunds:
       type: string
       enum:
