@@ -7,14 +7,48 @@ allOf:
         type: object
         description: Payload of the request. Its schema depends of the requestType
         properties:
+          bankIdIssueDate:
+            type: string
+            description: |-
+              Issue date of the BankID certificate use to authenticate the individual during this KYC.
+
+              Only accepted when `entity.type` is `Individual`. The request is rejected with a `400` for other entity types.
           entity:
             description: |-
               Entity that is subject of the KYC.
 
               Accepts any entity type: Individual, Business, Car, Account, or Product.
+
+              `ownedAccounts` is only taken into account for individuals and businesses, and is ignored for other entity types. Each owned account is created or matched as an Account entity and linked to the KYC entity.
             oneOf:
-            - $ref: '#/components/schemas/IndividualRequestParty'
-            - $ref: '#/components/schemas/BusinessRequestParty'
+            - allOf:
+              - $ref: '#/components/schemas/IndividualRequestParty'
+              - type: object
+                title: Individual
+                properties:
+                  ownedAccounts:
+                    description: Accounts owned by the individual
+                    type: array
+                    maxItems: 100
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/AccountRequestParty'
+                        - type: object
+                          title: Account
+            - allOf:
+              - $ref: '#/components/schemas/BusinessRequestParty'
+              - type: object
+                title: Business
+                properties:
+                  ownedAccounts:
+                    description: Accounts owned by the business
+                    type: array
+                    maxItems: 100
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/AccountRequestParty'
+                        - type: object
+                          title: Account
             - $ref: '#/components/schemas/CarRequestParty'
             - $ref: '#/components/schemas/AccountRequestParty'
             - $ref: '#/components/schemas/Product'
