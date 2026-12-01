@@ -2,7 +2,7 @@ deprecated: true
 description: |-
   **[DEPRECATED]** A representation of a businessKyc request payload.
 
-  Use `RequestKycBody` instead, which accepts any entity type including businesses.
+  Use `RequestKycBody` instead, which accepts any entity type including businesses. `RequestKycBody` also supports `ownedAccounts`.
 allOf:
   - $ref: '#/components/schemas/RequestBody'
   - type: object

@@ -2,7 +2,7 @@ deprecated: true
 description: |-
   **[DEPRECATED]** A representation of an individualKyc request payload.
 
-  Use `RequestKycBody` instead, which accepts any entity type including individuals.
+  Use `RequestKycBody` instead, which accepts any entity type including individuals. `RequestKycBody` also supports `ownedAccounts` and `bankIdIssueDate`.
 allOf:
   - $ref: '#/components/schemas/RequestBody'
   - type: object
