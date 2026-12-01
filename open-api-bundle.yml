@@ -4065,6 +4065,153 @@ paths:
                 $ref: '#/components/schemas/ErrorBody'
       security:
         - bearerAuth: []
+  /risk-model:
+    get:
+      tags:
+        - Risk Model
+      summary: Get the Live Version
+      operationId: getRiskModel
+      description: |
+        Returns the Live Version of the Risk Model: the Published Version with the highest number.
+        An Account with no Published Version gets the empty probabilistic model, without `number`.
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskModelVersion'
+        '403':
+          description: Missing `RiskModelGet` permission
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+        - bearerAuth: []
+  /risk-model/versions:
+    get:
+      tags:
+        - Risk Model
+      summary: List the Published Versions
+      operationId: listRiskModelVersions
+      description: |
+        Lists the Published Versions of the Risk Model, newest first, without their content.
+        The total number of Published Versions is returned in the `X-Total-Count` header.
+      parameters:
+        - in: query
+          name: _start
+          description: The start number of the versions list.
+          required: false
+          example: 0
+          schema:
+            type: number
+        - in: query
+          name: _end
+          description: The end number of the versions list.
+          required: false
+          example: 10
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Successful operation
+          headers:
+            X-Total-Count:
+              description: Total number of Published Versions
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RiskModelVersionSummary'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidBody'
+        '403':
+          description: Missing `RiskModelGet` permission
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+        - bearerAuth: []
+  /risk-model/versions/{number}:
+    get:
+      tags:
+        - Risk Model
+      summary: Get a Published Version
+      operationId: getRiskModelVersion
+      description: Returns one Published Version of the Risk Model in full.
+      parameters:
+        - in: path
+          name: number
+          description: Version number
+          example: 1
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskModelVersion'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidBody'
+        '403':
+          description: Missing `RiskModelGet` permission
+        '404':
+          description: No Published Version with this number
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+        - bearerAuth: []
+  /risk-model/draft:
+    get:
+      tags:
+        - Risk Model
+      summary: Get the Draft
+      operationId: getRiskModelDraft
+      description: Returns the Draft of the Risk Model in full.
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskModelDraft'
+        '403':
+          description: Missing `RiskModelGet` permission
+        '404':
+          description: The Account has no Draft
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+        - bearerAuth: []
   /forms/{formId}/{entityId}/link:
     get:
       tags:
@@ -7073,6 +7220,157 @@ components:
         - name
         - max
         - min
+    RiskModelVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: ObjectId
+          externalDocs:
+            description: Unique identifier
+            url: /#section/Introduction/Unique-Identifier
+        number:
+          type: integer
+          description: Version number, starting at 1. Absent when the Account has no Published Version.
+        publishedAt:
+          description: Date, iso 8601 format
+          type: string
+        publishedBy:
+          type: object
+          description: The authenticator that published the version. Empty for migrated versions.
+          properties:
+            id:
+              type: string
+              format: ObjectId
+              description: Id of the authenticator
+            type:
+              type: string
+              enum:
+                - Member
+                - ApiKey
+                - Service
+        description:
+          type: string
+        formula:
+          type: string
+          enum:
+            - probabilistic
+        riskFactors:
+          type: array
+          items:
+            type: object
+            properties:
+              groupId:
+                type: string
+                format: ObjectId
+              points:
+                type: number
+        riskClasses:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: ObjectId
+              name:
+                type: string
+              min:
+                type: integer
+                description: Between 0 and 100
+              max:
+                type: integer
+                description: Between 0 and 100
+    RiskModelVersionSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: ObjectId
+          externalDocs:
+            description: Unique identifier
+            url: /#section/Introduction/Unique-Identifier
+        number:
+          type: integer
+          description: Version number, starting at 1. Absent when the Account has no Published Version.
+        publishedAt:
+          description: Date, iso 8601 format
+          type: string
+        publishedBy:
+          type: object
+          description: The authenticator that published the version. Empty for migrated versions.
+          properties:
+            id:
+              type: string
+              format: ObjectId
+              description: Id of the authenticator
+            type:
+              type: string
+              enum:
+                - Member
+                - ApiKey
+                - Service
+        description:
+          type: string
+    RiskModelDraft:
+      type: object
+      properties:
+        id:
+          type: string
+          format: ObjectId
+          externalDocs:
+            description: Unique identifier
+            url: /#section/Introduction/Unique-Identifier
+        createdAt:
+          description: Date, iso 8601 format
+          type: string
+        updatedAt:
+          description: Date, iso 8601 format. Sent back when publishing the Draft.
+          type: string
+        lastEditedBy:
+          type: object
+          description: The authenticator that last edited the Draft.
+          properties:
+            id:
+              type: string
+              format: ObjectId
+              description: Id of the authenticator
+            type:
+              type: string
+              enum:
+                - Member
+                - ApiKey
+                - Service
+        formula:
+          type: string
+          enum:
+            - probabilistic
+        riskFactors:
+          type: array
+          items:
+            type: object
+            properties:
+              groupId:
+                type: string
+                format: ObjectId
+              points:
+                type: number
+        riskClasses:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: ObjectId
+              name:
+                type: string
+              min:
+                type: integer
+                description: Between 0 and 100
+              max:
+                type: integer
+                description: Between 0 and 100
     Member:
       type: object
       properties:
@@ -12098,6 +12396,7 @@ x-tagGroups:
       - Requests
       - Pings
       - Cases
+      - Risk Model
   - name: Entities
     tags:
       - Individuals
